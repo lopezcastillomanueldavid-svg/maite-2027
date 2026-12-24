@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Año Nuevo 2027 — Para Maite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-deep: #0b0614;
+      --bg-amethyst: #1c0f33;
+      --text-main: #f5f3ff;
+      --accent-gold: #fde68a;
+      --accent-violet: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(139, 92, 246, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(192, 132, 252, 0.16), transparent 50%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-amethyst) 55%, #120822 100%);
+    }
+
+    .font-editorial {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    /* Fixed background starfield & fireworks canvas */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Strictly isolated screens: only ONE .screen is visible at a time */
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100dvh;
+      padding: 1.25rem;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(24, 14, 44, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(216, 180, 254, 0.24);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Cover ambient nebula glow */
+    .cover-nebula {
+      position: absolute;
+      width: min(76vw, 480px);
+      height: min(76vw, 480px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.34) 0%, rgba(109, 40, 217, 0.12) 45%, transparent 72%);
+      filter: blur(28px);
+      animation: pulseNebula 6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes pulseNebula {
+      from { transform: scale(0.94); opacity: 0.72; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Orbital route stage on Screen 2 */
+    .orbital-stage {
+      position: relative;
+      width: 100%;
+      min-height: 230px;
+      border-radius: 1.5rem;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.14), transparent 68%),
+        rgba(10, 5, 22, 0.55);
+      border: 1px solid rgba(216, 180, 254, 0.18);
+      overflow: hidden;
+      padding: 1.25rem 0.75rem 1.5rem;
+    }
+
+    .orbital-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .orbital-base-path {
+      fill: none;
+      stroke: rgba(216, 180, 254, 0.26);
+      stroke-width: 2.5;
+      stroke-dasharray: 7 7;
+    }
+
+    .orbital-traveled-path {
+      fill: none;
+      stroke: url(#orbitalGoldGrad);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px rgba(253, 230, 138, 0.65));
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .orbital-plane {
+      position: absolute;
+      z-index: 20;
+      width: 38px;
+      height: 38px;
+      margin-left: -19px;
+      margin-top: -19px;
+      pointer-events: none;
+      filter: drop-shadow(0 0 12px rgba(253, 230, 138, 0.95));
+      transition: opacity 0.25s ease;
+    }
+
+    .planet-node {
+      position: absolute;
+      z-index: 10;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .planet-node:hover:not(.locked) {
+      transform: translate(-50%, -56%) scale(1.06);
+    }
+
+    .planet-node.locked {
+      opacity: 0.45;
+    }
+
+    .planet-orbit-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem;
+    }
+
+    .planet-ring {
+      position: absolute;
+      width: 4.9rem;
+      height: 1.35rem;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(233, 213, 255, 0.38);
+      transform: rotate(-18deg);
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.2);
+    }
+
+    .planet-node.visited .planet-ring {
+      border-color: rgba(253, 230, 138, 0.72);
+      box-shadow: 0 0 16px rgba(253, 230, 138, 0.32);
+    }
+
+    .planet-orb {
+      width: 3.6rem;
+      height: 3.6rem;
+      border-radius: 9999px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255, 255, 255, 0.36);
+      box-shadow:
+        0 0 24px var(--planet-glow, rgba(192, 132, 252, 0.34)),
+        inset -8px -8px 16px rgba(0, 0, 0, 0.52),
+        inset 5px 5px 12px rgba(255, 255, 255, 0.28);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .planet-orb::before {
+      content: "";
+      position: absolute;
+      top: 10%;
+      left: 16%;
+      width: 38%;
+      height: 24%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.65), transparent 75%);
+      transform: rotate(-22deg);
+      pointer-events: none;
+    }
+
+    .planet-node.visited .planet-orb {
+      border-color: rgba(253, 230, 138, 0.95);
+      box-shadow:
+        0 0 32px rgba(253, 230, 138, 0.55),
+        inset -7px -7px 14px rgba(0, 0, 0, 0.38);
+    }
+
+    .planet-node.current .planet-orb {
+      animation: currentPulse 2.1s ease-in-out infinite;
+    }
+
+    @keyframes currentPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 22px var(--planet-glow, rgba(233, 213, 255, 0.55)),
+          inset -7px -7px 14px rgba(0, 0, 0, 0.42);
+      }
+      50% {
+        box-shadow:
+          0 0 38px rgba(253, 230, 138, 0.78),
+          inset -7px -7px 14px rgba(0, 0, 0, 0.36);
+      }
+    }
+
+    /* Non-blocking toast */
+    .toast-banner {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .shake-hint {
+      animation: shakeHint 0.38s ease;
+    }
+
+    @keyframes shakeHint {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    /* Progress bar on Screen 3 */
+    .wish-progress-bar {
+      background: linear-gradient(90deg, #a855f7, #c084fc, #fde68a);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Sealed wish star capsule (closed by default on Screen 3) */
+    .wish-capsule {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: 1.15rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(216, 180, 254, 0.24);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .wish-capsule:hover {
+      background: rgba(192, 132, 252, 0.14);
+      border-color: rgba(233, 213, 255, 0.45);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.22);
+    }
+
+    .wish-capsule:active {
+      transform: scale(0.985);
+    }
+
+    .wish-capsule.is-completed {
+      background: rgba(252, 211, 77, 0.09);
+      border-color: rgba(252, 211, 77, 0.42);
+      box-shadow: 0 0 18px rgba(252, 211, 77, 0.16);
+    }
+
+    /* Floating star release animation */
+    .floating-star {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      color: #fde68a;
+      filter: drop-shadow(0 0 12px rgba(253, 230, 138, 0.95));
+      animation: floatStarUp 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatStarUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.7);
+      }
+      60% {
+        opacity: 1;
+        transform: translate(-50%, -150px) scale(1.25);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -240px) scale(0.4);
+      }
+    }
+
+    /* Animated SVG handwritten signature on Screen 5 */
+    /* Modals: strictly hidden with display: none unless .open is active */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(6, 3, 14, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: modalFadeIn 0.25s ease forwards;
+    }
+
+    .modal-card {
+      animation: modalPopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed background starfield & fireworks canvas -->
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+
+  <!-- SCREEN 1: COVER / PRESENTACIÓN (#screenIntro) -->
+  <section id="screenIntro" class="screen active" aria-label="Portada Amatista 2027">
+    <div class="cover-nebula"></div>
+    <div class="relative z-10 w-full max-w-xl text-center px-4 py-8">
+      <p class="text-xs sm:text-sm uppercase tracking-[0.32em] text-purple-200/85 mb-3">
+        PARA MAITE
+      </p>
+      <h1 class="font-editorial text-5xl sm:text-7xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-amber-100 to-purple-300 drop-shadow-[0_0_28px_rgba(192,132,252,0.45)] mb-4">
+        2026 → 2027
+      </h1>
+      <p class="text-base sm:text-xl text-purple-100/95 font-medium max-w-md mx-auto leading-relaxed mb-3">
+        Este año será algo distinto a como fueron los otros.
+      </p>
+      <p class="text-xs sm:text-sm text-purple-200/70 mb-8">
+        Toca cualquier parte del cielo para encender fuegos artificiales.
+      </p>
+      <button
+        id="startJourneyBtn"
+        type="button"
+        class="rounded-full px-8 py-3.5 text-sm sm:text-base font-semibold bg-gradient-to-r from-amber-300 via-amber-200 to-purple-200 text-slate-950 shadow-[0_0_30px_rgba(253,230,138,0.35)] hover:brightness-105 active:scale-95 transition cursor-pointer"
+      >
+        Comenzar viaje
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: 5-PLANET ORBITAL MAP + AIRPLANE (#screenMap) -->
+  <section id="screenMap" class="screen" aria-label="Mapa de 5 planetas y avión en orden">
+    <div class="glass-panel w-full max-w-4xl rounded-3xl p-5 sm:p-8 my-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.22em] text-amber-200/85 font-semibold">
+            Ruta 2027 · Vuelo en orden
+          </p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">
+            Cinco planetas para Maite
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="backToIntroBtn"
+            type="button"
+            class="rounded-full px-4 py-2 text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 transition cursor-pointer"
+          >
+            ← Portada
+          </button>
+          <button
+            id="flyNextBtn"
+            type="button"
+            class="rounded-full px-4 py-2 text-xs sm:text-sm font-semibold bg-amber-300 hover:bg-amber-200 text-slate-950 transition cursor-pointer"
+          >
+            Ir a Alegría
+          </button>
+          <button
+            id="resetBtn"
+            type="button"
+            class="rounded-full px-4 py-2 text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 transition cursor-pointer"
+          >
+            Reiniciar
+          </button>
+          <button
+            id="goFinalBtn"
+            type="button"
+            disabled
+            class="rounded-full px-4 py-2 text-xs sm:text-sm font-semibold bg-gradient-to-r from-purple-300 to-amber-200 text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-105 transition cursor-pointer"
+          >
+            Ir a mis deseos
+          </button>
+        </div>
+      </div>
+
+      <!-- Non-blocking toast banner -->
+      <div
+        id="hintToast"
+        role="status"
+        aria-live="polite"
+        class="toast-banner mb-4 min-h-[2.75rem] flex items-center justify-center text-center text-xs sm:text-sm text-amber-100/95 bg-purple-950/65 border border-purple-300/25 rounded-2xl px-4 py-2.5"
+      >
+        El avión despegará en orden: comienza por Alegría.
+      </div>
+
+      <!-- Orbital stage with SVG flight path, airplane + contrail, and 5 planets -->
+      <div id="orbitalStage" class="orbital-stage mb-5">
+        <svg id="orbitalSvg" class="orbital-svg" viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="orbitalGoldGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#c084fc" />
+              <stop offset="55%" stop-color="#fde68a" />
+              <stop offset="100%" stop-color="#fef08a" />
+            </linearGradient>
+          </defs>
+          <path id="orbitalBasePath" class="orbital-base-path" d="" />
+          <path id="orbitalTraveledPath" class="orbital-traveled-path" d="" />
+        </svg>
+
+        <!-- Glowing contrail trail canvas over orbital stage -->
+        <canvas id="contrailCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10" aria-hidden="true"></canvas>
+
+        <!-- Animated commercial airplane -->
+        <div id="orbitalPlane" class="orbital-plane" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="w-full h-full">
+            <path d="M 42 24 L 10 11 L 16 24 L 10 37 Z" fill="#fef08a" />
+            <path d="M 24 21 L 13 6 L 8 6 L 17 21 Z" fill="#e9d5ff" />
+            <path d="M 24 27 L 13 42 L 8 42 L 17 27 Z" fill="#e9d5ff" />
+            <circle cx="33" cy="24" r="3" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div id="planetsLayer" class="relative z-10 w-full h-full"></div>
+      </div>
+
+      <!-- Progress summary -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-purple-100/85">
+        <span id="progressText">0 de 5 planetas visitados</span>
+        <span id="routeStatusText" class="text-amber-200/90">Siguiente destino: Alegría</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: SEALED WISH CAPSULES (#screenWishes) -->
+  <section id="screenWishes" class="screen" aria-label="Deseos 2027 — Cápsulas Selladas">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-5 sm:p-8 my-auto">
+      <div class="text-center mb-6">
+        <p class="text-xs uppercase tracking-[0.24em] text-amber-200/90 font-semibold mb-1">
+          Deseos 2027 · Cápsulas Selladas
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">
+          Tus deseos para este año
+        </h2>
+        <p class="text-sm text-purple-100/85 max-w-lg mx-auto leading-relaxed">
+          Escribe lo que te gustaría vivir o lograr este año. Quedarán guardados en cápsulas cerradas para que abras el que quieras y marques si se cumplió.
+        </p>
+      </div>
+
+      <!-- Add wish form -->
+      <form id="wishForm" class="flex flex-col sm:flex-row gap-2.5 mb-5" autocomplete="off">
+        <input
+          id="wishInput"
+          type="text"
+          maxlength="240"
+          placeholder="Escribe un deseo para tu 2027..."
+          aria-label="Escribe un deseo para tu 2027"
+          class="flex-1 rounded-full px-5 py-3 text-sm bg-white/10 text-white placeholder-purple-200/55 border border-purple-200/25 focus:outline-none focus:border-amber-300/80 transition"
+        />
+        <button
+          id="addWishBtn"
+          type="submit"
+          class="shrink-0 rounded-full px-6 py-3 text-sm font-semibold bg-gradient-to-r from-amber-300 via-amber-200 to-purple-200 text-slate-950 hover:brightness-105 active:scale-95 transition cursor-pointer"
+        >
+          + Soltar deseo
+        </button>
+      </form>
+
+      <!-- Progress bar -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between text-xs sm:text-sm text-purple-100/90 mb-1.5">
+          <span id="wishProgressLabel">0 de 0 deseos cumplidos</span>
+          <span id="wishProgressPercent" class="text-amber-200 font-semibold">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="wishProgressBar" class="wish-progress-bar h-full rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Sealed capsules list (wish text stays hidden until opened in modal) -->
+      <div class="max-h-64 overflow-y-auto pr-1 mb-6">
+        <p id="wishesEmptyState" class="text-center text-sm text-purple-100/65 py-6 px-4 rounded-2xl bg-white/5 border border-dashed border-purple-200/20">
+          Aún no hay deseos guardados. Escribe el primero arriba.
+        </p>
+        <ul id="wishesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" aria-label="Cápsulas de deseos guardados"></ul>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="backToMapBtn"
+          type="button"
+          class="rounded-full px-5 py-2.5 text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 transition cursor-pointer"
+        >
+          Volver a los planetas
+        </button>
+        <button
+          id="goMirrorBtn"
+          type="button"
+          class="rounded-full px-6 py-2.5 text-sm font-semibold bg-amber-300 hover:bg-amber-200 text-slate-950 transition cursor-pointer"
+        >
+          Espejo de 2027 →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: ESPEJO DE 2027 (OPTIONAL, STRICTLY PRIVATE) (#screenMirror) -->
+  <section id="screenMirror" class="screen" aria-label="Espejo de 2027 — Espacio privado opcional">
+    <div class="glass-panel w-full max-w-3xl rounded-3xl p-5 sm:p-8 my-auto">
+      <div class="text-center mb-6">
+        <p class="text-xs uppercase tracking-[0.24em] text-amber-200/90 font-semibold mb-1">
+          Opcional · Solo para ti
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">
+          Espejo de 2027
+        </h2>
+        <p class="text-sm text-purple-100/85 max-w-xl mx-auto leading-relaxed">
+          Esto es totalmente opcional: no tienes que escribir nada hoy. Lo que anotes aquí se guarda solo en tu navegador y <strong class="text-amber-100 font-semibold">nunca se envía ni se comparte</strong> —ni siquiera yo lo veré.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <!-- Start of 2027 card -->
+        <div class="rounded-2xl bg-white/5 border border-purple-200/20 p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-base font-semibold text-white">Cómo llego a 2027 (Inicio)</h3>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-400/15 text-purple-200 border border-purple-300/25">
+              Libre
+            </span>
+          </div>
+          <p class="text-xs text-purple-200/75 mb-3">
+            Un par de líneas sobre cómo está tu cabeza, qué te importa o qué quieres dejar atrás.
+          </p>
+          <textarea
+            id="mirrorStartInput"
+            rows="5"
+            maxlength="1200"
+            placeholder="Opcional: cómo empiezas este año..."
+            aria-label="Cómo llego a 2027 (Inicio)"
+            class="w-full flex-1 rounded-xl px-4 py-3 text-sm bg-black/25 text-white placeholder-purple-200/45 border border-purple-200/20 focus:outline-none focus:border-amber-300/75 resize-y transition"
+          ></textarea>
+        </div>
+
+        <!-- End of 2027 card (tuckable until December) -->
+        <div class="rounded-2xl bg-white/5 border border-purple-200/20 p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-base font-semibold text-white">Cómo cierro 2027 (Final de año)</h3>
+            <button
+              id="mirrorToggleSealBtn"
+              type="button"
+              class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-300/35 transition cursor-pointer"
+            >
+              Abrir antes si quiero
+            </button>
+          </div>
+
+          <div id="mirrorEndSealedBox" class="flex-1 rounded-xl bg-purple-950/55 border border-dashed border-purple-300/30 p-4 flex flex-col items-center justify-center text-center gap-2.5 min-h-[146px]">
+            <p class="text-xs sm:text-sm text-purple-100/85 leading-relaxed max-w-xs">
+              Reservado para cuando termine el año, por si quieres volver a abrirlo en diciembre.
+            </p>
+            <button
+              id="mirrorUnlockBtn"
+              type="button"
+              class="rounded-full px-4 py-1.5 text-xs font-semibold bg-amber-300/20 hover:bg-amber-300/30 text-amber-200 border border-amber-300/45 transition cursor-pointer"
+            >
+              Abrir antes si quiero
+            </button>
+          </div>
+
+          <div id="mirrorEndOpenBox" class="hidden flex-1 flex-col">
+            <p class="text-xs text-purple-200/75 mb-3">
+              Cuando cierre el año, si te apetece, escribe cómo te sientes al mirarlo atrás.
+            </p>
+            <textarea
+              id="mirrorEndInput"
+              rows="5"
+              maxlength="1200"
+              placeholder="Opcional: cómo cierras este año..."
+              aria-label="Cómo cierro 2027 (Final de año)"
+              class="w-full flex-1 rounded-xl px-4 py-3 text-sm bg-black/25 text-white placeholder-purple-200/45 border border-purple-200/20 focus:outline-none focus:border-amber-300/75 resize-y transition"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions & status -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="mirrorSaveBtn"
+            type="button"
+            class="rounded-full px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-amber-300 via-amber-200 to-purple-200 text-slate-950 hover:brightness-105 active:scale-95 transition cursor-pointer"
+          >
+            Guardar
+          </button>
+          <button
+            id="mirrorCompareBtn"
+            type="button"
+            class="rounded-full px-4 py-2.5 text-sm font-medium bg-white/10 hover:bg-white/20 text-purple-100 border border-white/20 transition cursor-pointer"
+          >
+            Comparar lado a lado
+          </button>
+        </div>
+        <span id="mirrorSaveStatus" role="status" aria-live="polite" class="text-xs text-amber-200/90 min-h-[1.25rem]"></span>
+      </div>
+
+      <!-- Side-by-side comparison panel (shown on demand when both have text) -->
+      <div id="mirrorComparePanel" class="hidden rounded-2xl bg-purple-950/60 border border-amber-300/30 p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-semibold text-amber-200 uppercase tracking-[0.14em]">
+            Comparación lado a lado
+          </h4>
+          <button
+            id="mirrorCloseCompareBtn"
+            type="button"
+            class="text-xs text-purple-200/80 hover:text-white cursor-pointer"
+          >
+            Ocultar
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="rounded-xl bg-black/25 border border-white/10 p-3.5">
+            <p class="text-xs font-semibold text-purple-200 mb-1.5">Inicio de 2027</p>
+            <p id="compareStartText" class="text-slate-100/95 whitespace-pre-wrap break-words leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-black/25 border border-white/10 p-3.5">
+            <p class="text-xs font-semibold text-amber-200 mb-1.5">Final de 2027</p>
+            <p id="compareEndText" class="text-slate-100/95 whitespace-pre-wrap break-words leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+        <button
+          id="backToWishesBtn"
+          type="button"
+          class="rounded-full px-5 py-2.5 text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 transition cursor-pointer"
+        >
+          ← Volver a deseos
+        </button>
+        <button
+          id="goLetterBtn"
+          type="button"
+          class="rounded-full px-6 py-2.5 text-sm font-semibold bg-amber-300 hover:bg-amber-200 text-slate-950 transition cursor-pointer"
+        >
+          Leer la carta →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: CARTA FINAL (#screenLetter) -->
+  <section id="screenLetter" class="screen" aria-label="Carta Final para Maite">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 sm:p-10 my-auto">
+      <p class="text-xs uppercase tracking-[0.26em] text-amber-200/90 font-semibold mb-2">
+        Para cerrar el viaje
+      </p>
+      <h2 class="font-editorial text-4xl sm:text-5xl font-bold text-white mb-6">
+        Maite,
+      </h2>
+
+      <div class="space-y-4 text-sm sm:text-base text-purple-100/95 leading-relaxed mb-7">
+        <p>
+          Ya por último obviamente yo no puedo faltar en esto jajajaj, Bueno te quería decir que espero este sea un año muy lindo para ti, que la pases hermoso, que te vaya en todo bien, y que lo que desees para este año se te cumpla todo porque te lo mereces.
+        </p>
+        <p>
+          Y colorin colorado esto ya se ha acabado.<br />
+          Soy muy bueno de piloto
+        </p>
+        <div class="pt-3">
+          <p class="text-amber-100 font-semibold">
+            Feliz Año Nuevo 2027
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+        <button
+          id="letterBackMirrorBtn"
+          type="button"
+          class="rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 transition cursor-pointer"
+        >
+          ← Espejo de 2027
+        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="letterWishesBtn"
+            type="button"
+            class="rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-amber-100 border border-amber-300/30 transition cursor-pointer"
+          >
+            Ver mis deseos
+          </button>
+          <button
+            id="letterIntroBtn"
+            type="button"
+            class="rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold bg-amber-300 hover:bg-amber-200 text-slate-950 transition cursor-pointer"
+          >
+            Volver al inicio
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANET MESSAGE MODAL -->
+  <div id="planetModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card glass-panel w-full max-w-md rounded-3xl p-6 sm:p-7" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="flex items-center gap-3.5 mb-4">
+        <div id="modalOrb" class="w-11 h-11 rounded-full shrink-0 border border-white/30"></div>
+        <div>
+          <p id="modalStep" class="text-xs uppercase tracking-[0.2em] text-amber-200/90 font-semibold"></p>
+          <h3 id="modalTitle" class="text-xl font-bold text-white"></h3>
+        </div>
+      </div>
+      <p id="modalMessage" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-6"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          id="modalCloseBtn"
+          type="button"
+          class="rounded-full px-4 py-2 text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 transition cursor-pointer"
+        >
+          Cerrar
+        </button>
+        <button
+          id="modalNextBtn"
+          type="button"
+          class="rounded-full px-5 py-2 text-sm font-semibold bg-amber-300 hover:bg-amber-200 text-slate-950 transition cursor-pointer"
+        >
+          Siguiente planeta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEALED WISH REVEAL MODAL -->
+  <div id="wishModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card glass-panel w-full max-w-md rounded-3xl p-6 sm:p-7" role="dialog" aria-modal="true" aria-labelledby="wishModalTitle">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <p id="wishModalMeta" class="text-xs uppercase tracking-[0.18em] text-amber-200/90 font-semibold mb-1"></p>
+          <h3 id="wishModalTitle" class="text-xl font-bold text-white">Deseo guardado</h3>
+        </div>
+        <span id="wishModalStatusBadge" class="text-xs font-semibold px-3 py-1 rounded-full border shrink-0"></span>
+      </div>
+      <div class="rounded-2xl bg-white/5 border border-purple-200/15 p-4 mb-6">
+        <p id="wishModalText" class="text-sm sm:text-base text-slate-100 leading-relaxed break-words"></p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <button
+          id="wishDeleteBtn"
+          type="button"
+          class="rounded-full px-4 py-2 text-xs sm:text-sm font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-300/30 transition cursor-pointer"
+        >
+          Borrar deseo
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button
+            id="wishCloseBtn"
+            type="button"
+            class="rounded-full px-4 py-2 text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 transition cursor-pointer"
+          >
+            Cerrar
+          </button>
+          <button
+            id="wishToggleBtn"
+            type="button"
+            class="rounded-full px-4 py-2 text-sm font-semibold bg-amber-300 hover:bg-amber-200 text-slate-950 transition cursor-pointer"
+          >
+            Marcar cumplido
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PLANETS = [
+        {
+          id: "alegria",
+          name: "Alegría",
+          xPct: 0.10,
+          yPct: 0.66,
+          gradient: "radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 62%, #92400e 100%)",
+          glow: "rgba(245, 158, 11, 0.5)",
+          ring: true,
+          message: "Que este año tengas muchos momentos alegres en los que te sientas bien, días en los que no te falte una sonrisa de felicidad."
+        },
+        {
+          id: "tranquilidad",
+          name: "Tranquilidad",
+          xPct: 0.30,
+          yPct: 0.30,
+          gradient: "radial-gradient(circle at 30% 30%, #99f6e4, #06b6d4 62%, #115e59 100%)",
+          glow: "rgba(20, 184, 166, 0.48)",
+          ring: false,
+          message: "Que este año tengas muchos días de tranquilidad y de calma, en los que no tengas que pensar en nada más y solo seas tú disfrutando de ese espacio de paz."
+        },
+        {
+          id: "esperanza",
+          name: "Esperanza",
+          xPct: 0.50,
+          yPct: 0.64,
+          gradient: "radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e 62%, #166534 100%)",
+          glow: "rgba(34, 197, 94, 0.46)",
+          ring: false,
+          message: "Que este año te traiga motivos simples para mirar lo que viene con ganas, recordándote que las etapas cambian incluso en los días en que cueste notarlo."
+        },
+        {
+          id: "confianza",
+          name: "Confianza",
+          xPct: 0.70,
+          yPct: 0.30,
+          gradient: "radial-gradient(circle at 30% 30%, #c7d2fe, #6366f1 62%, #3730a3 100%)",
+          glow: "rgba(99, 102, 241, 0.5)",
+          ring: false,
+          message: "Espero que este año lo que hagas, lo hagas con confianza de que va a salir bien; que no dudes de lo que haces, y que las cosas que hoy crees que no puedes lograr no te hagan desconfiar de ti misma ni de lo que eres."
+        },
+        {
+          id: "orgullo",
+          name: "Orgullo",
+          xPct: 0.90,
+          yPct: 0.62,
+          gradient: "radial-gradient(circle at 30% 30%, #fbcfe8, #ec4899 62%, #831843 100%)",
+          glow: "rgba(236, 72, 153, 0.5)",
+          ring: true,
+          message: "Que este año te sientas orgullosa de lo que puedes hacer y de lo que ya has logrado sostener, incluso en silencio, sin restarle valor a nada de lo que haces."
+        }
+      ];
+
+      const WISHES_STORAGE_KEY = "maite_deseos_2027";
+      const MIRROR_STORAGE_KEY = "maite_espejo_2027";
+
+      // Screens & navigation
+      const screenIntro = document.getElementById("screenIntro");
+      const screenMap = document.getElementById("screenMap");
+      const screenWishes = document.getElementById("screenWishes");
+      const screenMirror = document.getElementById("screenMirror");
+      const screenLetter = document.getElementById("screenLetter");
+      const allScreens = [screenIntro, screenMap, screenWishes, screenMirror, screenLetter];
+
+      const startJourneyBtn = document.getElementById("startJourneyBtn");
+      const backToIntroBtn = document.getElementById("backToIntroBtn");
+      const flyNextBtn = document.getElementById("flyNextBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const goFinalBtn = document.getElementById("goFinalBtn");
+      const backToMapBtn = document.getElementById("backToMapBtn");
+      const goMirrorBtn = document.getElementById("goMirrorBtn");
+      const backToWishesBtn = document.getElementById("backToWishesBtn");
+      const goLetterBtn = document.getElementById("goLetterBtn");
+      const letterBackMirrorBtn = document.getElementById("letterBackMirrorBtn");
+      const letterWishesBtn = document.getElementById("letterWishesBtn");
+      const letterIntroBtn = document.getElementById("letterIntroBtn");
+
+      // Orbital map elements
+      const orbitalStage = document.getElementById("orbitalStage");
+      const orbitalSvg = document.getElementById("orbitalSvg");
+      const orbitalBasePath = document.getElementById("orbitalBasePath");
+      const orbitalTraveledPath = document.getElementById("orbitalTraveledPath");
+      const contrailCanvas = document.getElementById("contrailCanvas");
+      const contrailCtx = contrailCanvas.getContext("2d");
+      const orbitalPlane = document.getElementById("orbitalPlane");
+      const planetsLayer = document.getElementById("planetsLayer");
+      const hintToast = document.getElementById("hintToast");
+      const progressText = document.getElementById("progressText");
+      const routeStatusText = document.getElementById("routeStatusText");
+
+      // Planet modal
+      const planetModal = document.getElementById("planetModal");
+      const modalOrb = document.getElementById("modalOrb");
+      const modalStep = document.getElementById("modalStep");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalMessage = document.getElementById("modalMessage");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+      const modalNextBtn = document.getElementById("modalNextBtn");
+
+      // Wishes elements
+      const wishForm = document.getElementById("wishForm");
+      const wishInput = document.getElementById("wishInput");
+      const addWishBtn = document.getElementById("addWishBtn");
+      const wishesEmptyState = document.getElementById("wishesEmptyState");
+      const wishesList = document.getElementById("wishesList");
+      const wishProgressLabel = document.getElementById("wishProgressLabel");
+      const wishProgressPercent = document.getElementById("wishProgressPercent");
+      const wishProgressBar = document.getElementById("wishProgressBar");
+
+      // Wish modal
+      const wishModal = document.getElementById("wishModal");
+      const wishModalMeta = document.getElementById("wishModalMeta");
+      const wishModalStatusBadge = document.getElementById("wishModalStatusBadge");
+      const wishModalText = document.getElementById("wishModalText");
+      const wishDeleteBtn = document.getElementById("wishDeleteBtn");
+      const wishCloseBtn = document.getElementById("wishCloseBtn");
+      const wishToggleBtn = document.getElementById("wishToggleBtn");
+
+      // Mirror (Screen 4) elements
+      const mirrorStartInput = document.getElementById("mirrorStartInput");
+      const mirrorEndInput = document.getElementById("mirrorEndInput");
+      const mirrorEndSealedBox = document.getElementById("mirrorEndSealedBox");
+      const mirrorEndOpenBox = document.getElementById("mirrorEndOpenBox");
+      const mirrorToggleSealBtn = document.getElementById("mirrorToggleSealBtn");
+      const mirrorUnlockBtn = document.getElementById("mirrorUnlockBtn");
+      const mirrorSaveBtn = document.getElementById("mirrorSaveBtn");
+      const mirrorCompareBtn = document.getElementById("mirrorCompareBtn");
+      const mirrorSaveStatus = document.getElementById("mirrorSaveStatus");
+      const mirrorComparePanel = document.getElementById("mirrorComparePanel");
+      const mirrorCloseCompareBtn = document.getElementById("mirrorCloseCompareBtn");
+      const compareStartText = document.getElementById("compareStartText");
+      const compareEndText = document.getElementById("compareEndText");
+
+      // Sequential state
+      let visitedCount = 0;
+      let activePlanetIndex = 0;
+      let planeIndex = 0;
+      let isFlying = false;
+      let contrailPoints = [];
+
+      function showScreen(target) {
+        allScreens.forEach((sc) => {
+          const isTarget = sc === target;
+          sc.classList.toggle("active", isTarget);
+          sc.setAttribute("aria-hidden", String(!isTarget));
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (target === screenMap) {
+          requestAnimationFrame(() => {
+            layoutOrbitalMap();
+            positionPlaneAtPlanet(planeIndex, 0);
+          });
+        }
+      }
+
+      function showToast(message) {
+        hintToast.textContent = message;
+        hintToast.classList.remove("shake-hint");
+        void hintToast.offsetWidth;
+        hintToast.classList.add("shake-hint");
+      }
+
+      function getStageCoords(index) {
+        const w = orbitalStage.clientWidth || 800;
+        const h = orbitalStage.clientHeight || 260;
+        const p = PLANETS[index];
+        return { x: w * p.xPct, y: h * p.yPct };
+      }
+
+      function buildCurvePathData(w, h) {
+        const pts = PLANETS.map((p) => ({ x: w * p.xPct, y: h * p.yPct }));
+        let d = "M " + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const curr = pts[i];
+          const next = pts[i + 1];
+          const midX = (curr.x + next.x) / 2;
+          const midY = (curr.y + next.y) / 2 + (i % 2 === 0 ? -24 : 24);
+          d += " Q " + midX.toFixed(1) + " " + midY.toFixed(1) + ", " + next.x.toFixed(1) + " " + next.y.toFixed(1);
+        }
+        return d;
+      }
+
+      function layoutOrbitalMap() {
+        const w = orbitalStage.clientWidth || 800;
+        const h = orbitalStage.clientHeight || 260;
+
+        contrailCanvas.width = w;
+        contrailCanvas.height = h;
+        orbitalSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+        const d = buildCurvePathData(w, h);
+        orbitalBasePath.setAttribute("d", d);
+        orbitalTraveledPath.setAttribute("d", d);
+
+        const totalLen = orbitalBasePath.getTotalLength ? orbitalBasePath.getTotalLength() : 900;
+        orbitalTraveledPath.style.strokeDasharray = String(totalLen);
+        const progressRatio = visitedCount <= 0 ? 0 : Math.min((visitedCount - 1) / (PLANETS.length - 1), 1);
+        orbitalTraveledPath.style.strokeDashoffset = String(totalLen * (1 - progressRatio));
+
+        const nodes = planetsLayer.querySelectorAll(".planet-node");
+        nodes.forEach((node, idx) => {
+          const coords = getStageCoords(idx);
+          node.style.left = coords.x + "px";
+          node.style.top = coords.y + "px";
+        });
+      }
+
+      function positionPlaneAtPlanet(index, angleDeg) {
+        const coords = getStageCoords(index);
+        orbitalPlane.style.left = coords.x + "px";
+        orbitalPlane.style.top = coords.y + "px";
+        orbitalPlane.style.transform = "rotate(" + angleDeg + "deg)";
+      }
+
+      function drawContrailCanvas() {
+        contrailCtx.clearRect(0, 0, contrailCanvas.width, contrailCanvas.height);
+        for (let i = contrailPoints.length - 1; i >= 0; i--) {
+          const pt = contrailPoints[i];
+          pt.life -= 0.025;
+          if (pt.life <= 0) {
+            contrailPoints.splice(i, 1);
+            continue;
+          }
+          const grad = contrailCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 14 * pt.life);
+          grad.addColorStop(0, "rgba(253, 230, 138, " + (0.85 * pt.life).toFixed(2) + ")");
+          grad.addColorStop(0.55, "rgba(216, 180, 254, " + (0.45 * pt.life).toFixed(2) + ")");
+          grad.addColorStop(1, "rgba(192, 132, 252, 0)");
+          contrailCtx.fillStyle = grad;
+          contrailCtx.beginPath();
+          contrailCtx.arc(pt.x, pt.y, 14 * pt.life, 0, Math.PI * 2);
+          contrailCtx.fill();
+        }
+        requestAnimationFrame(drawContrailCanvas);
+      }
+
+      function flyAirplaneToPlanet(targetIndex, onArrived) {
+        if (isFlying) return;
+        if (targetIndex === planeIndex) {
+          if (typeof onArrived === "function") onArrived();
+          return;
+        }
+
+        isFlying = true;
+        const from = getStageCoords(planeIndex);
+        const to = getStageCoords(targetIndex);
+        const ctrlX = (from.x + to.x) / 2;
+        const ctrlY = (from.y + to.y) / 2 + (planeIndex % 2 === 0 ? -24 : 24);
+        const startTime = performance.now();
+        const duration = 900;
+
+        function step(now) {
+          const t = Math.min((now - startTime) / duration, 1);
+          const inv = 1 - t;
+          const x = inv * inv * from.x + 2 * inv * t * ctrlX + t * t * to.x;
+          const y = inv * inv * from.y + 2 * inv * t * ctrlY + t * t * to.y;
+          const dx = 2 * inv * (ctrlX - from.x) + 2 * t * (to.x - ctrlX);
+          const dy = 2 * inv * (ctrlY - from.y) + 2 * t * (to.y - ctrlY);
+          const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+          orbitalPlane.style.left = x + "px";
+          orbitalPlane.style.top = y + "px";
+          orbitalPlane.style.transform = "rotate(" + angle.toFixed(1) + "deg)";
+          contrailPoints.push({ x, y, life: 1 });
+
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            planeIndex = targetIndex;
+            isFlying = false;
+            if (typeof onArrived === "function") onArrived();
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      function renderPlanets() {
+        planetsLayer.innerHTML = "";
+
+        PLANETS.forEach((planet, index) => {
+          const isVisited = index < visitedCount;
+          const isCurrent = index === visitedCount && visitedCount < PLANETS.length;
+          const isLocked = index > visitedCount;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "planet-node" + (isVisited ? " visited" : "") + (isCurrent ? " current" : "") + (isLocked ? " locked" : "");
+          btn.setAttribute("aria-label", planet.name + (isLocked ? " (bloqueado)" : ""));
+
+          const orbitWrap = document.createElement("span");
+          orbitWrap.className = "planet-orbit-wrap";
+
+          if (planet.ring) {
+            const ring = document.createElement("span");
+            ring.className = "planet-ring";
+            orbitWrap.appendChild(ring);
+          }
+
+          const orb = document.createElement("span");
+          orb.className = "planet-orb";
+          orb.style.background = planet.gradient;
+          orb.style.setProperty("--planet-glow", planet.glow);
+          orbitWrap.appendChild(orb);
+
+          const label = document.createElement("span");
+          label.className = "text-[11px] sm:text-xs font-semibold text-purple-100 whitespace-nowrap";
+          label.textContent = planet.name;
+
+          const status = document.createElement("span");
+          status.className = "text-[10px] " + (isVisited ? "text-amber-200" : isCurrent ? "text-purple-200" : "text-purple-300/55");
+          status.textContent = isVisited ? "Visitado" : isCurrent ? "Siguiente" : "Bloqueado";
+
+          btn.appendChild(orbitWrap);
+          btn.appendChild(label);
+          btn.appendChild(status);
+
+          btn.addEventListener("click", () => {
+            if (isFlying) return;
+            if (index > visitedCount) {
+              const nextPlanet = PLANETS[visitedCount];
+              showToast("Primero pasa por " + nextPlanet.name + ".");
+              return;
+            }
+            flyAirplaneToPlanet(index, () => openPlanetModal(index));
+          });
+
+          planetsLayer.appendChild(btn);
+        });
+
+        layoutOrbitalMap();
+        positionPlaneAtPlanet(planeIndex, 0);
+
+        progressText.textContent = visitedCount + " de " + PLANETS.length + " planetas visitados";
+        goFinalBtn.disabled = visitedCount < PLANETS.length;
+
+        if (visitedCount >= PLANETS.length) {
+          flyNextBtn.textContent = "Ir a mis deseos";
+          routeStatusText.textContent = "Recorrido completo · Listo para ir a tus deseos";
+          hintToast.textContent = "Has recorrido los 5 planetas en orden. Ya puedes pulsar Ir a mis deseos.";
+        } else {
+          const nextName = PLANETS[visitedCount].name;
+          flyNextBtn.textContent = visitedCount === 0 ? "Ir a " + nextName : "Siguiente planeta";
+          routeStatusText.textContent = "Siguiente destino: " + nextName;
+        }
+      }
+
+      function openPlanetModal(index) {
+        activePlanetIndex = index;
+        const planet = PLANETS[index];
+        modalOrb.style.background = planet.gradient;
+        modalStep.textContent = "Planeta " + (index + 1) + " de " + PLANETS.length;
+        modalTitle.textContent = planet.name;
+        modalMessage.textContent = planet.message;
+
+        if (index + 1 > visitedCount && index === visitedCount) {
+          visitedCount = index + 1;
+          renderPlanets();
+        }
+
+        const isLast = index === PLANETS.length - 1;
+        modalNextBtn.textContent = isLast ? "Ir a mis deseos" : "Siguiente planeta";
+        planetModal.classList.add("open");
+        planetModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closePlanetModal() {
+        planetModal.classList.remove("open");
+        planetModal.setAttribute("aria-hidden", "true");
+      }
+
+      function resetJourney() {
+        visitedCount = 0;
+        activePlanetIndex = 0;
+        planeIndex = 0;
+        isFlying = false;
+        contrailPoints = [];
+        hintToast.textContent = "El avión despegará en orden: comienza por Alegría.";
+        renderPlanets();
+      }
+
+      // Wishes persistence (localStorage)
+      function loadWishes() {
+        try {
+          const raw = localStorage.getItem(WISHES_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveWishes(items) {
+        try {
+          localStorage.setItem(WISHES_STORAGE_KEY, JSON.stringify(items));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      let wishes = loadWishes();
+      let activeWishId = null;
+
+      function formatDate(ts) {
+        if (!ts) return "2027";
+        try {
+          return new Date(ts).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
+        } catch (err) {
+          return "2027";
+        }
+      }
+
+      function launchFloatingStar(sourceEl) {
+        const rect = sourceEl
+          ? sourceEl.getBoundingClientRect()
+          : { left: window.innerWidth / 2, top: window.innerHeight * 0.65, width: 0, height: 0 };
+        const star = document.createElement("div");
+        star.className = "floating-star";
+        star.style.left = (rect.left + rect.width / 2) + "px";
+        star.style.top = (rect.top + rect.height / 2) + "px";
+        star.innerHTML = '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6L12 2z"/></svg>';
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 1100);
+      }
+
+      function renderWishes() {
+        const total = wishes.length;
+        const completed = wishes.filter((w) => w.completed).length;
+        const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        wishProgressLabel.textContent = completed + " de " + total + " deseos cumplidos";
+        wishProgressPercent.textContent = pct + "%";
+        wishProgressBar.style.width = pct + "%";
+
+        wishesList.innerHTML = "";
+        wishesEmptyState.style.display = total === 0 ? "block" : "none";
+
+        wishes.forEach((wish, idx) => {
+          const li = document.createElement("li");
+          const capsule = document.createElement("button");
+          capsule.type = "button";
+          capsule.className = "wish-capsule " + (wish.completed ? "is-completed" : "");
+          capsule.setAttribute("aria-label", "Abrir Deseo #" + (idx + 1));
+
+          const left = document.createElement("span");
+          left.className = "flex items-center gap-3 min-w-0";
+
+          const icon = document.createElement("span");
+          icon.className = "w-8 h-8 rounded-full flex items-center justify-center shrink-0 border " + (
+            wish.completed
+              ? "bg-amber-300/25 border-amber-300/70 text-amber-200"
+              : "bg-purple-500/20 border-purple-300/40 text-purple-200"
+          );
+          icon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6L12 2z"/></svg>';
+
+          const textWrap = document.createElement("span");
+          textWrap.className = "flex flex-col min-w-0";
+          textWrap.innerHTML =
+            '<span class="text-sm font-semibold text-white truncate">Deseo #' + (idx + 1) + '</span>' +
+            '<span class="text-xs text-purple-200/75">Toca para abrir</span>';
+
+          left.appendChild(icon);
+          left.appendChild(textWrap);
+
+          const badge = document.createElement("span");
+          badge.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border " + (
+            wish.completed
+              ? "bg-amber-300/20 text-amber-200 border-amber-300/45"
+              : "bg-white/10 text-purple-100/80 border-white/15"
+          );
+          badge.textContent = wish.completed ? "Cumplido" : "Pendiente";
+
+          capsule.appendChild(left);
+          capsule.appendChild(badge);
+          capsule.addEventListener("click", () => openWishModal(wish.id));
+
+          li.appendChild(capsule);
+          wishesList.appendChild(li);
+        });
+      }
+
+      function syncWishModal() {
+        const wish = wishes.find((w) => w.id === activeWishId);
+        if (!wish) {
+          closeWishModal();
+          return;
+        }
+        const idx = wishes.findIndex((w) => w.id === wish.id);
+        wishModalMeta.textContent = "Deseo #" + (idx + 1) + " · " + formatDate(wish.createdAt);
+        wishModalText.textContent = wish.text;
+
+        if (wish.completed) {
+          wishModalStatusBadge.textContent = "Cumplido";
+          wishModalStatusBadge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/45 shrink-0";
+          wishToggleBtn.textContent = "Marcar pendiente";
+        } else {
+          wishModalStatusBadge.textContent = "Pendiente";
+          wishModalStatusBadge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-purple-400/15 text-purple-200 border border-purple-300/30 shrink-0";
+          wishToggleBtn.textContent = "Marcar cumplido";
+        }
+      }
+
+      function openWishModal(id) {
+        activeWishId = id;
+        syncWishModal();
+        wishModal.classList.add("open");
+        wishModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeWishModal() {
+        activeWishId = null;
+        wishModal.classList.remove("open");
+        wishModal.setAttribute("aria-hidden", "true");
+      }
+
+      // Mirror (Screen 4) persistence (localStorage)
+      function loadMirror() {
+        try {
+          const raw = localStorage.getItem(MIRROR_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (!parsed || typeof parsed !== "object") {
+            return { start: "", end: "", endUnlocked: false, updatedAt: null };
+          }
+          return {
+            start: typeof parsed.start === "string" ? parsed.start : "",
+            end: typeof parsed.end === "string" ? parsed.end : "",
+            endUnlocked: Boolean(parsed.endUnlocked),
+            updatedAt: parsed.updatedAt || null
+          };
+        } catch (err) {
+          return { start: "", end: "", endUnlocked: false, updatedAt: null };
+        }
+      }
+
+      function saveMirror(data) {
+        try {
+          localStorage.setItem(MIRROR_STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      let mirrorState = loadMirror();
+      let saveStatusTimer = null;
+
+      function syncMirrorUI() {
+        mirrorStartInput.value = mirrorState.start;
+        mirrorEndInput.value = mirrorState.end;
+
+        const isUnlocked = Boolean(mirrorState.endUnlocked || mirrorState.end.trim().length > 0);
+        mirrorEndSealedBox.classList.toggle("hidden", isUnlocked);
+        mirrorEndOpenBox.classList.toggle("hidden", !isUnlocked);
+        mirrorEndOpenBox.classList.toggle("flex", isUnlocked);
+        mirrorToggleSealBtn.textContent = isUnlocked ? "Volver a ocultar" : "Abrir antes si quiero";
+      }
+
+      function showMirrorStatus(msg) {
+        mirrorSaveStatus.textContent = msg;
+        if (saveStatusTimer) clearTimeout(saveStatusTimer);
+        saveStatusTimer = setTimeout(() => {
+          mirrorSaveStatus.textContent = "";
+        }, 3200);
+      }
+
+      // Sky canvas: twinkling stars, shooting stars, and fireworks
+      const canvas = document.getElementById("skyCanvas");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+      let shootingStars = [];
+      let sparks = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: Math.min(140, Math.floor((canvas.width * canvas.height) / 9000)) }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.6 + 0.4,
+          alpha: Math.random(),
+          speed: Math.random() * 0.02 + 0.005
+        }));
+      }
+
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: Math.random() * canvas.width * 0.75,
+          y: Math.random() * canvas.height * 0.35,
+          vx: 5.5 + Math.random() * 3.5,
+          vy: 2.2 + Math.random() * 1.8,
+          life: 1
+        });
+      }
+
+      function spawnFirework(x, y, goldenOnly) {
+        const palette = goldenOnly
+          ? ["#fde68a", "#fbbf24", "#fef08a", "#fffbeb"]
+          : ["#e9d5ff", "#c084fc", "#fde68a", "#f472b6", "#99f6e4"];
+        const count = goldenOnly ? 30 : 38;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = Math.random() * 3.6 + 1.2;
+          sparks.push({
+            x,
+            y,
+            prevX: x,
+            prevY: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: Math.random() * 0.02 + 0.013,
+            color: palette[i % palette.length]
+          });
+        }
+      }
+
+      function animateSky() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        stars.forEach((s) => {
+          s.alpha += s.speed;
+          const glow = 0.3 + 0.7 * Math.abs(Math.sin(s.alpha));
+          ctx.fillStyle = "rgba(245, 243, 255, " + glow.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.life -= 0.018;
+          if (st.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 12, st.y - st.vy * 12);
+          grad.addColorStop(0, "rgba(253, 230, 138, " + st.life.toFixed(2) + ")");
+          grad.addColorStop(1, "rgba(192, 132, 252, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x - st.vx * 12, st.y - st.vy * 12);
+          ctx.stroke();
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.prevX = p.x;
+          p.prevY = p.y;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(p.life, 0);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p.prevX, p.prevY);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animateSky);
+      }
+
+      function initApp() {
+        resizeCanvas();
+        renderPlanets();
+        renderWishes();
+        syncMirrorUI();
+        animateSky();
+        drawContrailCanvas();
+
+        window.addEventListener("resize", () => {
+          resizeCanvas();
+          if (screenMap.classList.contains("active")) {
+            layoutOrbitalMap();
+            positionPlaneAtPlanet(planeIndex, 0);
+          }
+        });
+
+        // Interactive fireworks on Screen 1
+        screenIntro.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          spawnFirework(e.clientX, e.clientY, false);
+        });
+
+        setInterval(() => {
+          if (screenIntro.classList.contains("active")) {
+            spawnFirework(
+              canvas.width * (0.2 + Math.random() * 0.6),
+              canvas.height * (0.18 + Math.random() * 0.36),
+              false
+            );
+          }
+          if (Math.random() < 0.55) {
+            spawnShootingStar();
+          }
+        }, 2800);
+
+        // Screen 1 -> Screen 2
+        startJourneyBtn.addEventListener("click", () => {
+          showScreen(screenMap);
+        });
+
+        // Screen 2 -> Screen 1
+        backToIntroBtn.addEventListener("click", () => {
+          closePlanetModal();
+          showScreen(screenIntro);
+        });
+
+        // Screen 2 controls
+        flyNextBtn.addEventListener("click", () => {
+          if (isFlying) return;
+          if (visitedCount >= PLANETS.length) {
+            renderWishes();
+            showScreen(screenWishes);
+            return;
+          }
+          const targetIdx = visitedCount;
+          flyAirplaneToPlanet(targetIdx, () => openPlanetModal(targetIdx));
+        });
+
+        resetBtn.addEventListener("click", resetJourney);
+
+        goFinalBtn.addEventListener("click", () => {
+          if (visitedCount < PLANETS.length) return;
+          closePlanetModal();
+          closeWishModal();
+          renderWishes();
+          showScreen(screenWishes);
+        });
+
+        // Screen 3 <-> Screen 2 & Screen 4
+        backToMapBtn.addEventListener("click", () => {
+          closeWishModal();
+          showScreen(screenMap);
+        });
+
+        goMirrorBtn.addEventListener("click", () => {
+          closeWishModal();
+          syncMirrorUI();
+          showScreen(screenMirror);
+        });
+
+        // Screen 4 controls
+        function unlockEndBox() {
+          mirrorState.endUnlocked = true;
+          saveMirror(mirrorState);
+          syncMirrorUI();
+          mirrorEndInput.focus();
+        }
+
+        mirrorUnlockBtn.addEventListener("click", unlockEndBox);
+
+        mirrorToggleSealBtn.addEventListener("click", () => {
+          const isCurrentlyOpen = !mirrorEndOpenBox.classList.contains("hidden");
+          if (isCurrentlyOpen) {
+            mirrorState.endUnlocked = false;
+            saveMirror(mirrorState);
+            syncMirrorUI();
+          } else {
+            unlockEndBox();
+          }
+        });
+
+        mirrorSaveBtn.addEventListener("click", () => {
+          mirrorState = {
+            start: mirrorStartInput.value.trim(),
+            end: mirrorEndInput.value.trim(),
+            endUnlocked: mirrorState.endUnlocked || mirrorEndInput.value.trim().length > 0,
+            updatedAt: Date.now()
+          };
+          saveMirror(mirrorState);
+          syncMirrorUI();
+          showMirrorStatus("Guardado solo en tu navegador.");
+        });
+
+        mirrorCompareBtn.addEventListener("click", () => {
+          const startVal = mirrorStartInput.value.trim();
+          const endVal = mirrorEndInput.value.trim();
+          if (!startVal || !endVal) {
+            mirrorComparePanel.classList.add("hidden");
+            showMirrorStatus("Completa ambos textos para compararlos lado a lado.");
+            return;
+          }
+          compareStartText.textContent = startVal;
+          compareEndText.textContent = endVal;
+          mirrorComparePanel.classList.remove("hidden");
+        });
+
+        mirrorCloseCompareBtn.addEventListener("click", () => {
+          mirrorComparePanel.classList.add("hidden");
+        });
+
+        backToWishesBtn.addEventListener("click", () => {
+          renderWishes();
+          showScreen(screenWishes);
+        });
+
+        goLetterBtn.addEventListener("click", () => {
+          showScreen(screenLetter);
+        });
+
+        // Screen 5 navigation
+        letterBackMirrorBtn.addEventListener("click", () => {
+          syncMirrorUI();
+          showScreen(screenMirror);
+        });
+
+        letterWishesBtn.addEventListener("click", () => {
+          renderWishes();
+          showScreen(screenWishes);
+        });
+
+        letterIntroBtn.addEventListener("click", () => {
+          resetJourney();
+          showScreen(screenIntro);
+        });
+
+        // Planet modal handlers
+        modalCloseBtn.addEventListener("click", closePlanetModal);
+        planetModal.addEventListener("click", (e) => {
+          if (e.target === planetModal) closePlanetModal();
+        });
+
+        modalNextBtn.addEventListener("click", () => {
+          const nextIdx = activePlanetIndex + 1;
+          closePlanetModal();
+          if (nextIdx < PLANETS.length) {
+            flyAirplaneToPlanet(nextIdx, () => openPlanetModal(nextIdx));
+          } else {
+            renderWishes();
+            showScreen(screenWishes);
+          }
+        });
+
+        // Wish form & modal handlers
+        wishForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const text = wishInput.value.trim();
+          if (!text) return;
+          wishes.push({
+            id: "wish_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            text,
+            completed: false,
+            createdAt: Date.now()
+          });
+          saveWishes(wishes);
+          wishInput.value = "";
+          launchFloatingStar(addWishBtn);
+          renderWishes();
+        });
+
+        wishCloseBtn.addEventListener("click", closeWishModal);
+        wishModal.addEventListener("click", (e) => {
+          if (e.target === wishModal) closeWishModal();
+        });
+
+        wishToggleBtn.addEventListener("click", () => {
+          const wish = wishes.find((w) => w.id === activeWishId);
+          if (!wish) return;
+          wish.completed = !wish.completed;
+          saveWishes(wishes);
+          if (wish.completed) {
+            const rect = wishToggleBtn.getBoundingClientRect();
+            spawnFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+          }
+          syncWishModal();
+          renderWishes();
+        });
+
+        wishDeleteBtn.addEventListener("click", () => {
+          if (!activeWishId) return;
+          wishes = wishes.filter((w) => w.id !== activeWishId);
+          saveWishes(wishes);
+          closeWishModal();
+          renderWishes();
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
